@@ -1,0 +1,152 @@
+{
+  // ============================================================
+  //  SquareCoil ERP  –  VS Code Workspace
+  //
+  //  HOW TO USE:
+  //    1. Double-click this file  →  VS Code opens the project
+  //    2. Click "Install" when prompted to install extensions
+  //    3. Press Ctrl+Shift+B  (Mac: Cmd+Shift+B)  to start the
+  //       server.  Then open  http://localhost:8000
+  //       Login: admin / admin123
+  // ============================================================
+  "folders": [
+    {
+      "name": "SquareCoil ERP",
+      "path": "."
+    }
+  ],
+
+  // ── Editor & Python settings ────────────────────────────────
+  "settings": {
+    // Python: always use the project's virtual environment
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.terminal.activateEnvInCurrentTerminal": true,
+    "python.envFile": "${workspaceFolder}/.env",
+
+    // Django template syntax highlighting
+    "files.associations": {
+      "**/*.html": "django-html",
+      "**/*.djhtml": "django-html"
+    },
+
+    // Format on save
+    "editor.formatOnSave": true,
+    "[python]": {
+      "editor.defaultFormatter": "ms-python.black-formatter",
+      "editor.formatOnSave": true
+    },
+
+    // Hide noise from the file explorer
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.pyc": true,
+      ".venv": true,
+      "staticfiles": true
+    },
+
+    // Open terminal in project root
+    "terminal.integrated.cwd": "${workspaceFolder}"
+  },
+
+  // ── Recommended extensions (VS Code will prompt to install) ─
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.debugpy",
+      "ms-python.black-formatter",
+      "batisteo.vscode-django",
+      "qwtel.sqlite-viewer",
+      "ecmel.vscode-html-css",
+      "formulahendry.auto-rename-tag",
+      "eamodio.gitlens",
+      "usernamehw.errorlens"
+    ]
+  },
+
+  // ── Tasks  (Ctrl+Shift+B = start the server) ────────────────
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "🚀 Run SquareCoil ERP",
+        "detail": "Set up venv, install deps, migrate, start server",
+        "type": "shell",
+        "command": "bash run_local.sh",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        },
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared",
+          "clear": true
+        },
+        "isBackground": true,
+        "problemMatcher": {
+          "pattern": {
+            "regexp": "^(.*)(ERROR.*)$",
+            "message": 2
+          },
+          "background": {
+            "activeOnStart": true,
+            "beginsPattern": "Starting up",
+            "endsPattern": "Starting development server"
+          }
+        }
+      },
+      {
+        "label": "📦 Install / Update Dependencies",
+        "detail": "pip install -r requirements.txt inside .venv",
+        "type": "shell",
+        "command": "bash -c 'source .venv/bin/activate 2>/dev/null || (python3 -m venv .venv && source .venv/bin/activate) && pip install -q -r requirements.txt && echo Done'",
+        "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+      },
+      {
+        "label": "🗄️ Make & Apply Migrations",
+        "detail": "makemigrations then migrate",
+        "type": "shell",
+        "command": "bash -c 'source .venv/bin/activate && python manage.py makemigrations && python manage.py migrate'",
+        "presentation": { "reveal": "always", "panel": "shared" }
+      },
+      {
+        "label": "🧹 Reset Database (SQLite)",
+        "detail": "Wipe db.sqlite3 and recreate admin user",
+        "type": "shell",
+        "command": "bash -c 'source .venv/bin/activate && rm -f db.sqlite3 && python manage.py migrate && python manage.py shell -c \"from apps.accounts.models import User; User.objects.create_superuser(\\\"admin\\\",\\\"admin@squarecoil.com\\\",\\\"admin123\\\",role=\\\"BOSS\\\",first_name=\\\"Admin\\\",last_name=\\\"User\\\")\" && echo Admin recreated'",
+        "presentation": { "reveal": "always", "panel": "shared" }
+      }
+    ]
+  },
+
+  // ── Launch / Debug ───────────────────────────────────────────
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🚀 Django: Run Server",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/manage.py",
+        "args": ["runserver", "0.0.0.0:8000"],
+        "django": true,
+        "justMyCode": true,
+        "env": { "DJANGO_SETTINGS_MODULE": "squarecoil.settings", "DEBUG": "True" },
+        "envFile": "${workspaceFolder}/.env",
+        "python": "${workspaceFolder}/.venv/bin/python"
+      },
+      {
+        "name": "🐛 Django: Debug with breakpoints",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/manage.py",
+        "args": ["runserver", "0.0.0.0:8000", "--noreload"],
+        "django": true,
+        "justMyCode": false,
+        "env": { "DJANGO_SETTINGS_MODULE": "squarecoil.settings", "DEBUG": "True" },
+        "envFile": "${workspaceFolder}/.env",
+        "python": "${workspaceFolder}/.venv/bin/python"
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🚀 Run SquareCoil ERP",
+      "type": "shell",
+      "command": "bash run_local.sh",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.*)(ERROR.*)$",
+          "message": 2
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting up",
+          "endsPattern": "Starting development server"
+        }
+      }
+    },
+    {
+      "label": "📦 Install / Update Dependencies",
+      "type": "shell",
+      "command": "bash -c 'source .venv/bin/activate 2>/dev/null || python3 -m venv .venv && source .venv/bin/activate && pip install -q -r requirements.txt && echo Done'",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "🗄️ Make & Apply Migrations",
+      "type": "shell",
+      "command": "bash -c 'source .venv/bin/activate && python manage.py makemigrations && python manage.py migrate'",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "🧹 Reset Database (SQLite)",
+      "type": "shell",
+      "command": "bash -c 'source .venv/bin/activate && rm -f db.sqlite3 && python manage.py migrate && python manage.py shell -c \"from apps.accounts.models import User; User.objects.create_superuser(\\\"admin\\\",\\\"admin@squarecoil.com\\\",\\\"admin123\\\",role=\\\"BOSS\\\",first_name=\\\"Admin\\\",last_name=\\\"User\\\")\" && echo Admin recreated'",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}

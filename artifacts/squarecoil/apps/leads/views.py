@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -17,13 +18,17 @@ def lead_list(request):
         leads = leads.filter(status=status_filter)
     if search:
         leads = leads.filter(company_name__icontains=search) | leads.filter(contact_person__icontains=search)
+    counts = {s[0]: Lead.objects.filter(status=s[0]).count() for s in Lead.STATUS_CHOICES}
+    # Build list of (status, label, count) tuples for easy template iteration
+    status_counts = [(s[0], s[1], counts.get(s[0], 0)) for s in Lead.STATUS_CHOICES]
     context = {
         'leads': leads,
         'status_choices': Lead.STATUS_CHOICES,
+        'status_counts': status_counts,
         'status_filter': status_filter,
         'search': search,
         'today': date.today(),
-        'lead_counts': {s[0]: Lead.objects.filter(status=s[0]).count() for s in Lead.STATUS_CHOICES},
+        'lead_counts_json': json.dumps(counts),
     }
     return render(request, 'leads/list.html', context)
 

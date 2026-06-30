@@ -9,11 +9,11 @@
 
 <!-- Stats Row -->
 <div class="row g-2 mb-3">
-  {% for status, label in status_choices %}
+  {% for status, label, count in status_counts %}
   <div class="col-md-1 col-3">
     <a href="?status={{ status }}" style="text-decoration:none;">
       <div class="stat-card {% if status_filter == status %}accent{% endif %}" style="padding:12px;text-align:center;">
-        <div style="font-size:1.1rem;font-weight:800;color:#1e293b;">{{ lead_counts|default_if_none:0 }}</div>
+        <div style="font-size:1.1rem;font-weight:800;color:#1e293b;">{{ count }}</div>
         <div style="font-size:0.65rem;color:#64748b;text-transform:uppercase;">{{ label }}</div>
       </div>
     </a>
@@ -83,10 +83,7 @@
   </div>
 </div>
 {% endblock %}
+{{ lead_counts_json|json_script:"lead-counts-data" }}
 {% block extra_js %}<script>
-const counts = {{ lead_counts|default:'{}' }};
-document.querySelectorAll('.stat-card').forEach((card, i) => {
-  const val = card.querySelector('div');
-  // Counts are set server-side
-});
+const counts = JSON.parse(document.getElementById('lead-counts-data').textContent);
 </script>{% endblock %}

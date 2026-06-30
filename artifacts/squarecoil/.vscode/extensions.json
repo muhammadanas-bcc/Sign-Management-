@@ -1,0 +1,25 @@
+{
+  "recommendations": [
+    // Python core
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-python.black-formatter",
+
+    // Django templates
+    "batisteo.vscode-django",
+
+    // Database viewer (open db.sqlite3 visually)
+    "qwtel.sqlite-viewer",
+
+    // HTML/CSS helpers
+    "ecmel.vscode-html-css",
+    "formulahendry.auto-rename-tag",
+
+    // Git
+    "eamodio.gitlens",
+
+    // Productivity
+    "usernamehw.errorlens",
+    "streetsidesoftware.code-spell-checker"
+  ]
+}

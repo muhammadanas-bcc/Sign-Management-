@@ -1,0 +1,41 @@
+{
+  // Python: always use the project's virtual environment
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+
+  // Django template syntax highlighting
+  "files.associations": {
+    "**/*.html": "django-html",
+    "**/*.djhtml": "django-html"
+  },
+
+  // Format Python on save
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
+
+  // Django settings for IntelliSense
+  "python.envFile": "${workspaceFolder}/.env",
+
+  // Exclude noise from file tree
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    ".venv": true,
+    "staticfiles": true,
+    "*.sqlite3": false
+  },
+
+  // Terminal: open in the squarecoil folder
+  "terminal.integrated.cwd": "${workspaceFolder}",
+
+  // Auto-activate venv in new terminals
+  "python.terminal.activateEnvInCurrentTerminal": true,
+
+  // Linting
+  "python.linting.enabled": true,
+  "python.linting.pylintEnabled": false,
+  "python.linting.flake8Enabled": false
+}

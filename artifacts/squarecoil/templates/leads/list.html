@@ -83,7 +83,9 @@
   </div>
 </div>
 {% endblock %}
+{% block extra_js %}
 {{ lead_counts_json|json_script:"lead-counts-data" }}
-{% block extra_js %}<script>
+<script>
 const counts = JSON.parse(document.getElementById('lead-counts-data').textContent);
-</script>{% endblock %}
+</script>
+{% endblock %}

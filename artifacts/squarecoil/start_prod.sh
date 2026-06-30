@@ -1,5 +1,6 @@
 #!/bin/bash
 # SquareCoil ERP – production startup (gunicorn)
+# NOTE: pip install runs in the BUILD step, not here.
 set -e
 cd "$(dirname "$0")"
 
@@ -8,20 +9,13 @@ echo "==========================================="
 echo "  SquareCoil ERP  –  Production startup..."
 echo "==========================================="
 
-# Install / ensure dependencies are current
-echo "[1/5] Installing Python dependencies..."
-pip install -q -r requirements.txt
-
-echo "[2/5] Making migrations..."
-python manage.py makemigrations --noinput 2>&1 | grep -v "^$" || true
-
-echo "[3/5] Applying migrations..."
+echo "[1/3] Applying migrations..."
 python manage.py migrate --noinput
 
-echo "[4/5] Collecting static files..."
-python manage.py collectstatic --noinput --clear 2>/dev/null || true
+echo "[2/3] Collecting static files..."
+python manage.py collectstatic --noinput 2>/dev/null || true
 
-echo "[5/5] Creating default admin user if needed..."
+echo "[3/3] Creating default admin user if needed..."
 python manage.py shell -c "
 from apps.accounts.models import User
 if not User.objects.filter(username='admin').exists():
@@ -29,16 +23,14 @@ if not User.objects.filter(username='admin').exists():
         'admin', 'admin@squarecoil.com', 'admin123',
         role='BOSS', first_name='Admin', last_name='User'
     )
-    print('  Admin user created.')
+    print('Admin user created.')
 else:
-    print('  Admin user already exists.')
+    print('Admin user already exists.')
 "
 
 PORT=${PORT:-8080}
 echo ""
-echo "==========================================="
 echo "  Starting gunicorn on port $PORT"
-echo "==========================================="
 echo ""
 
 exec gunicorn squarecoil.wsgi:application \

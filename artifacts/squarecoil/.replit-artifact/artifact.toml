@@ -13,4 +13,5 @@ paths = ["/"]
 run = "PORT=8000 bash /home/runner/workspace/artifacts/squarecoil/start.sh"
 
 [services.production]
+build = "cd artifacts/squarecoil && pip install -r requirements.txt"
 run = "bash artifacts/squarecoil/start_prod.sh"

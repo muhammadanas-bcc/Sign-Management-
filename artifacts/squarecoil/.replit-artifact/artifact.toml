@@ -11,3 +11,6 @@ paths = ["/"]
 
 [services.development]
 run = "PORT=8000 bash /home/runner/workspace/artifacts/squarecoil/start.sh"
+
+[services.production]
+run = "bash artifacts/squarecoil/start_prod.sh"

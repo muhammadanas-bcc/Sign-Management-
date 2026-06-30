@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Pricing Rules{% endblock %}
+{% block page_title %}Pricing Rules{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Pricing Rules</h1><div style="display:flex;gap:8px;"><a href="/pricing/" class="btn-sc" style="background:#6b7280;">Back</a><a href="/pricing/rules/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Add Rule</a></div></div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>Name</th><th>Type</th><th>Value</th><th>State</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for rule in rules %}
+    <tr>
+      <td style="font-weight:600;">{{ rule.name }}</td>
+      <td><span style="background:#f1f5f9;border-radius:4px;padding:2px 6px;font-size:0.78rem;">{{ rule.get_rule_type_display }}</span></td>
+      <td style="font-weight:600;">{{ rule.value }}{% if rule.rule_type == 'TAX' %}%{% endif %}</td>
+      <td>{{ rule.state|default:"All States" }}</td>
+      <td>{% if rule.is_active %}<span style="color:#10b981;font-weight:700;">Yes</span>{% else %}<span style="color:#94a3b8;">No</span>{% endif %}</td>
+      <td><a href="/pricing/rules/{{ rule.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;">No rules.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

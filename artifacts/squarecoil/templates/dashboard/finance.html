@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Finance Dashboard{% endblock %}
+{% block page_title %}Finance Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6"><div class="stat-card accent"><div class="stat-label">Total Revenue</div><div class="stat-value">${{ total_revenue|floatformat:0 }}</div><i class="bi bi-cash-stack stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card info"><div class="stat-label">This Month</div><div class="stat-value">${{ paid_this_month|floatformat:0 }}</div><i class="bi bi-calendar-month stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card danger"><div class="stat-label">Outstanding</div><div class="stat-value">${{ outstanding|floatformat:0 }}</div><i class="bi bi-hourglass-split stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card danger"><div class="stat-label">Overdue</div><div class="stat-value">{{ overdue_invoices }}</div><i class="bi bi-exclamation-circle stat-icon"></i></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-receipt me-2 text-primary"></i>Recent Invoices</span><a href="/finance/invoices/create/" class="btn-sc btn-accent" style="font-size:0.75rem;padding:5px 12px;"><i class="bi bi-plus-lg"></i> Invoice</a></div>
+      <table class="sc-table">
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Paid</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for inv in recent_invoices %}
+        <tr>
+          <td><a href="/finance/invoices/{{ inv.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ inv.invoice_number }}</a></td>
+          <td>{{ inv.job.customer.company_name }}</td>
+          <td>${{ inv.total_amount }}</td>
+          <td>${{ inv.amount_paid }}</td>
+          <td><span class="badge-status badge-{{ inv.status|lower }}">{{ inv.get_status_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No invoices</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-cash me-2 text-success"></i>Recent Payments</span></div>
+      {% for pay in recent_payments %}
+      <div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:0.84rem;font-weight:600;">{{ pay.invoice.invoice_number }}</div>
+          <div style="font-size:0.72rem;color:#94a3b8;">{{ pay.payment_date }} · {{ pay.get_method_display }}</div>
+        </div>
+        <div style="color:#10b981;font-weight:700;font-size:0.9rem;">${{ pay.amount }}</div>
+      </div>
+      {% empty %}<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">No payments recorded</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

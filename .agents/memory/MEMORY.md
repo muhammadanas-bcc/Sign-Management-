@@ -1,0 +1,2 @@
+- [SquareCoil ERP setup](squarecoil-erp.md) — Django 4/5 ERP at artifacts/squarecoil/; self-bootstrapping with run_local.sh/.bat; key migration and null-FK gotchas documented.
+- [SquareCoil Replit setup](squarecoil-replit.md) — how to get the Django app running in Replit: iframe fix, artifact registration, port cleanup pattern.

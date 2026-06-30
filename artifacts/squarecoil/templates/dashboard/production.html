@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Production Dashboard{% endblock %}
+{% block page_title %}Production Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card info"><div class="stat-label">In Progress</div><div class="stat-value">{{ in_progress }}</div><i class="bi bi-tools stat-icon"></i></div></div>
+  <div class="col-md-4"><div class="stat-card danger"><div class="stat-label">Issues</div><div class="stat-value">{{ issues }}</div><i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+  <div class="col-md-4"><div class="stat-card success"><div class="stat-label">Completed Today</div><div class="stat-value">{{ completed_today }}</div><i class="bi bi-check-circle stat-icon"></i></div></div>
+</div>
+<div class="content-card">
+  <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-tools me-2 text-primary"></i>My Production Tasks</span><a href="/production/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">View All</a></div>
+  <div style="overflow-x:auto;">
+    <table class="sc-table">
+      <thead><tr><th>Job</th><th>Customer</th><th>Stage</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for prod in my_productions %}
+      <tr>
+        <td><a href="/production/{{ prod.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ prod.job.job_number }}</a></td>
+        <td>{{ prod.job.customer.company_name }}</td>
+        <td style="font-size:0.82rem;">{{ prod.get_current_stage_display }}</td>
+        <td><span class="badge-status badge-{{ prod.status|lower|cut:'_' }}">{{ prod.get_status_display }}</span></td>
+        <td><a href="/production/{{ prod.pk }}/" class="btn-sc" style="font-size:0.72rem;padding:4px 10px;">Update</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No production tasks assigned</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

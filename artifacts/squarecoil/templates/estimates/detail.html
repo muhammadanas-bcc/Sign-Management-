@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Estimate {{ estimate.estimate_number }}{% endblock %}
+{% block page_title %}Estimate Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="/estimates/" style="color:#64748b;text-decoration:none;font-size:0.84rem;"><i class="bi bi-arrow-left"></i> Estimates</a>
+    <h1 style="font-size:1.2rem;">{{ estimate.estimate_number }}</h1>
+    <span class="badge-status badge-{{ estimate.status|lower }}">{{ estimate.get_status_display }}</span>
+    <span class="priority-{{ estimate.priority|lower }}">{{ estimate.get_priority_display }}</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/estimates/{{ estimate.pk }}/edit/" class="btn-sc" style="background:#6b7280;">Edit</a>
+    {% if estimate.status == 'DRAFT' or estimate.status == 'SENT' %}
+    <form method="post" action="/estimates/{{ estimate.pk }}/approve/" style="display:inline;">{% csrf_token %}<button type="submit" class="btn-sc btn-success"><i class="bi bi-check-lg"></i> Approve</button></form>
+    {% endif %}
+    {% if estimate.status == 'APPROVED' %}
+    <a href="/estimates/{{ estimate.pk }}/to-job/" class="btn-sc btn-accent"><i class="bi bi-briefcase"></i> Create Job</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc">Estimate Items</span></div>
+      <table class="sc-table">
+        <thead><tr><th>Description</th><th>Size</th><th>Qty</th><th>Material</th><th>Labor</th><th>Install</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ item.description }}</div>
+            {% if item.sign_type %}<div style="font-size:0.72rem;color:#64748b;">{{ item.sign_type.name }}</div>{% endif %}
+          </td>
+          <td style="font-size:0.82rem;">{{ item.width }}×{{ item.height }} ft</td>
+          <td>{{ item.quantity }}</td>
+          <td>${{ item.material_cost }}</td>
+          <td>${{ item.labor_cost }}</td>
+          <td>${{ item.installation_cost }}</td>
+          <td style="font-weight:700;">${{ item.line_total }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px;">No items</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if estimate.notes %}<div class="content-card"><div class="card-body-sc"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Notes</label><p style="margin-top:6px;">{{ estimate.notes }}</p></div></div>{% endif %}
+  </div>
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-body-sc">
+        <div style="margin-bottom:10px;"><div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Customer</div><div style="font-weight:600;"><a href="/customers/{{ estimate.customer.pk }}/" style="color:#1e3a5f;">{{ estimate.customer.company_name }}</a></div></div>
+        <div style="margin-bottom:10px;"><div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Created By</div><div>{{ estimate.created_by.get_full_name|default:estimate.created_by.username }}</div></div>
+        <div style="margin-bottom:10px;"><div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Valid Until</div><div>{{ estimate.valid_until|default:"Not set" }}</div></div>
+        {% if estimate.permit_included %}<div style="margin-bottom:10px;"><div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Permit Fee</div><div style="color:#f59e0b;font-weight:600;">${{ estimate.permit_cost }}</div></div>{% endif %}
+      </div>
+    </div>
+    <!-- Summary -->
+    <div class="content-card">
+      <div class="card-body-sc">
+        {% if estimate.permit_included %}<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.84rem;border-bottom:1px solid #f1f5f9;"><span>Permit Fee</span><span>${{ estimate.permit_cost }}</span></div>{% endif %}
+        {% if estimate.priority_charge > 0 %}<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.84rem;border-bottom:1px solid #f1f5f9;"><span>Priority Charge</span><span>${{ estimate.priority_charge }}</span></div>{% endif %}
+        <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:0.84rem;border-bottom:1px solid #f1f5f9;"><span>Subtotal</span><span style="font-weight:600;">${{ estimate.subtotal }}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.84rem;border-bottom:1px solid #f1f5f9;color:#64748b;"><span>Tax ({{ estimate.tax_rate }}%)</span><span>${{ estimate.tax_amount }}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:1.1rem;font-weight:800;"><span>Total</span><span style="color:#1e3a5f;">${{ estimate.total_amount }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Add Inspection{% endblock %}
+{% block page_title %}Add Site Inspection{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Site Inspection — {{ customer.company_name }}</h1><a href="/customers/{{ customer.pk }}/" class="btn-sc" style="background:#6b7280;"><i class="bi bi-arrow-left"></i> Back</a></div>
+<div class="form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Inspection Date *</label>{{ form.inspection_date }}</div>
+      <div class="col-md-6"><label class="form-label">Inspector *</label>{{ form.inspector }}</div>
+      <div class="col-md-3"><label class="form-label">Width (ft)</label>{{ form.width }}</div>
+      <div class="col-md-3"><label class="form-label">Height (ft)</label>{{ form.height }}</div>
+      <div class="col-md-3"><label class="form-label">Difficulty</label>{{ form.installation_difficulty }}</div>
+      <div class="col-md-3" style="display:flex;align-items:flex-end;">
+        <div class="form-check"><label class="form-check-label">{{ form.electrical_required }} Electrical Required</label></div>
+      </div>
+      <div class="col-md-12"><label class="form-label">Notes</label>{{ form.notes }}</div>
+      <div class="col-md-12"><label class="form-label">Photos</label>{{ form.photos }}</div>
+    </div>
+    <div style="margin-top:24px;display:flex;gap:12px;">
+      <button type="submit" class="btn-sc btn-accent">Save Inspection</button>
+      <a href="/customers/{{ customer.pk }}/" class="btn-sc" style="background:#6b7280;">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

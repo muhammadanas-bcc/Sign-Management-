@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Installation Dashboard{% endblock %}
+{% block page_title %}Installation Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="stat-card accent"><div class="stat-label">Upcoming</div><div class="stat-value">{{ upcoming }}</div><div class="stat-sub">Scheduled installations</div><i class="bi bi-calendar-check stat-icon"></i></div></div>
+  <div class="col-md-6"><div class="stat-card success"><div class="stat-label">Completed</div><div class="stat-value">{{ completed }}</div><i class="bi bi-check-circle stat-icon"></i></div></div>
+</div>
+<div class="content-card">
+  <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-hammer me-2 text-success"></i>My Installation Schedule</span></div>
+  <div style="overflow-x:auto;">
+    <table class="sc-table">
+      <thead><tr><th>Job</th><th>Customer</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for inst in my_installations %}
+      <tr>
+        <td><a href="/installation/{{ inst.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ inst.job.job_number }}</a></td>
+        <td>{{ inst.job.customer.company_name }}</td>
+        <td>{{ inst.installation_date }}</td>
+        <td><span class="badge-status badge-{{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+        <td><a href="/installation/{{ inst.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 10px;">Update</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No installations assigned</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

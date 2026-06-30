@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Stock Transaction{% endblock %}
+{% block page_title %}Stock Transaction{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Stock Transaction — {{ item.name }}</h1><a href="/inventory/" class="btn-sc" style="background:#6b7280;"><i class="bi bi-arrow-left"></i> Back</a></div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-body-sc">
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Item</div><div style="font-weight:700;font-size:1rem;">{{ item.name }}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Current Stock</div><div style="font-size:1.8rem;font-weight:800;color:{% if item.is_low_stock %}#ef4444{% else %}#10b981{% endif %};">{{ item.current_stock }}</div><div style="font-size:0.78rem;color:#64748b;">{{ item.get_unit_display }}</div></div>
+        <div><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Minimum Stock</div><div>{{ item.minimum_stock }} {{ item.get_unit_display }}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="form-card">
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Transaction Type *</label>{{ form.transaction_type }}</div>
+          <div class="col-md-6"><label class="form-label">Quantity *</label>{{ form.quantity }}</div>
+          <div class="col-md-6"><label class="form-label">Reason</label>{{ form.reason }}</div>
+          <div class="col-md-6"><label class="form-label">Reference</label>{{ form.reference }}</div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:12px;">
+          <button type="submit" class="btn-sc btn-success"><i class="bi bi-check-lg"></i> Record Transaction</button>
+          <a href="/inventory/" class="btn-sc" style="background:#6b7280;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

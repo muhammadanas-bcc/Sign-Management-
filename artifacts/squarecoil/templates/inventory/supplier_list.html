@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Suppliers{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Suppliers</h1><a href="/inventory/suppliers/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Add Supplier</a></div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Address</th></tr></thead>
+    <tbody>
+    {% for sup in suppliers %}
+    <tr>
+      <td style="font-weight:600;">{{ sup.name }}</td>
+      <td>{{ sup.contact_person|default:"—" }}</td>
+      <td>{{ sup.phone|default:"—" }}</td>
+      <td>{{ sup.email|default:"—" }}</td>
+      <td style="font-size:0.82rem;color:#64748b;">{{ sup.address|truncatechars:50|default:"—" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5" style="text-align:center;padding:30px;color:#94a3b8;">No suppliers.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Boss Dashboard{% endblock %}
+{% block page_title %}Boss Dashboard{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card accent">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value">${{ total_revenue|floatformat:0 }}</div>
+      <div class="stat-sub">All time</div>
+      <i class="bi bi-cash-stack stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card info">
+      <div class="stat-label">Monthly Revenue</div>
+      <div class="stat-value">${{ monthly_revenue|floatformat:0 }}</div>
+      <div class="stat-sub">This month</div>
+      <i class="bi bi-calendar-month stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card success">
+      <div class="stat-label">Total Customers</div>
+      <div class="stat-value">{{ total_customers }}</div>
+      <div class="stat-sub">{{ total_leads }} total leads</div>
+      <i class="bi bi-people-fill stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card danger">
+      <div class="stat-label">Outstanding</div>
+      <div class="stat-value">${{ outstanding_payments|floatformat:0 }}</div>
+      <div class="stat-sub">Unpaid invoices</div>
+      <i class="bi bi-receipt stat-icon"></i>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-4">
+    <div class="stat-card">
+      <div class="stat-label">Total Jobs</div>
+      <div class="stat-value">{{ total_jobs }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="stat-card info">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-value">{{ jobs_in_progress }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="stat-card success">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value">{{ jobs_completed }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="stat-card">
+      <div class="stat-label">Pending</div>
+      <div class="stat-value">{{ jobs_pending }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="stat-card danger">
+      <div class="stat-label">Delayed</div>
+      <div class="stat-value">{{ jobs_delayed|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="stat-card purple">
+      <div class="stat-label">Team Members</div>
+      <div class="stat-value">{{ total_users }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Recent Jobs -->
+  <div class="col-md-7">
+    <div class="content-card">
+      <div class="card-header-sc">
+        <span class="card-title-sc"><i class="bi bi-briefcase-fill me-2 text-primary"></i>Recent Jobs</span>
+        <a href="/jobs/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">View All</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="sc-table">
+          <thead><tr><th>Job</th><th>Customer</th><th>Status</th><th>Priority</th><th>Deadline</th></tr></thead>
+          <tbody>
+          {% for job in recent_jobs %}
+          <tr>
+            <td><a href="/jobs/{{ job.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ job.job_number }}</a></td>
+            <td>{{ job.customer.company_name }}</td>
+            <td><span class="badge-status badge-{{ job.status|lower|cut:'_' }}">{{ job.get_status_display }}</span></td>
+            <td><span class="priority-{{ job.priority|lower }}">{{ job.get_priority_display }}</span></td>
+            <td>{% if job.deadline %}<span style="color:{% if job.is_delayed %}#ef4444{% else %}#374151{% endif %}">{{ job.deadline }}</span>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No jobs yet</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Leads + Low Inventory -->
+  <div class="col-md-5">
+    <div class="content-card mb-3">
+      <div class="card-header-sc">
+        <span class="card-title-sc"><i class="bi bi-funnel-fill me-2" style="color:#f59e0b;"></i>Recent Leads</span>
+        <a href="/leads/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">View All</a>
+      </div>
+      <div>
+        {% for lead in recent_leads %}
+        <div style="padding:10px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.84rem;font-weight:600;color:#1e293b;">{{ lead.company_name }}</div>
+            <div style="font-size:0.72rem;color:#94a3b8;">{{ lead.source|title }} · {{ lead.created_at|date:"M d" }}</div>
+          </div>
+          <span class="badge-status badge-{{ lead.status|lower|cut:'_' }}">{{ lead.get_status_display }}</span>
+        </div>
+        {% empty %}<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">No leads yet</div>{% endfor %}
+      </div>
+    </div>
+
+    {% if low_inventory %}
+    <div class="content-card">
+      <div class="card-header-sc">
+        <span class="card-title-sc" style="color:#ef4444;"><i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock Alert</span>
+      </div>
+      <div>
+        {% for item in low_inventory %}
+        <div style="padding:10px 20px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.84rem;font-weight:600;">{{ item.name }}</span>
+          <span style="font-size:0.78rem;color:#ef4444;font-weight:700;">{{ item.current_stock }} {{ item.get_unit_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if upcoming_installations %}
+<div class="content-card mt-3">
+  <div class="card-header-sc">
+    <span class="card-title-sc"><i class="bi bi-hammer me-2 text-success"></i>Upcoming Installations</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="sc-table">
+      <thead><tr><th>Job</th><th>Customer</th><th>Installation Date</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for inst in upcoming_installations %}
+      <tr>
+        <td>{{ inst.job.job_number }}</td>
+        <td>{{ inst.job.customer.company_name }}</td>
+        <td>{{ inst.installation_date }}</td>
+        <td><span class="badge-status badge-{{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

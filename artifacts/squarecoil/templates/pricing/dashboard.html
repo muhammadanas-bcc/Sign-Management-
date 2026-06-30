@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Pricing{% endblock %}
+{% block page_title %}Pricing Management{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-tag-fill me-2" style="color:#f59e0b;"></i>Pricing Management</h1></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc">Sign Types ({{ sign_types|length }})</span><a href="/pricing/sign-types/create/" class="btn-sc btn-accent" style="font-size:0.75rem;padding:5px 12px;"><i class="bi bi-plus-lg"></i> Add</a></div>
+      <table class="sc-table">
+        <thead><tr><th>Name</th><th>Category</th><th>Material</th><th>Labor</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for st in sign_types %}
+        <tr>
+          <td style="font-weight:600;">{{ st.name }}</td>
+          <td style="font-size:0.78rem;color:#64748b;">{{ st.category|default:"—" }}</td>
+          <td>${{ st.base_material_cost }}</td>
+          <td>${{ st.base_labor_cost }}</td>
+          <td><a href="/pricing/sign-types/{{ st.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:3px 8px;background:#6b7280;">Edit</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8;">No sign types yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc">Pricing Rules</span><a href="/pricing/rules/create/" class="btn-sc btn-accent" style="font-size:0.75rem;padding:5px 12px;"><i class="bi bi-plus-lg"></i> Add</a></div>
+      <table class="sc-table">
+        <thead><tr><th>Name</th><th>Type</th><th>Value</th><th>State</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for rule in pricing_rules %}
+        <tr>
+          <td style="font-weight:600;">{{ rule.name }}</td>
+          <td style="font-size:0.78rem;"><span style="background:#f1f5f9;border-radius:4px;padding:2px 6px;">{{ rule.get_rule_type_display }}</span></td>
+          <td>{{ rule.value }}{% if rule.rule_type == 'TAX' %}%{% endif %}</td>
+          <td style="font-size:0.78rem;color:#64748b;">{{ rule.state|default:"—" }}</td>
+          <td><a href="/pricing/rules/{{ rule.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:3px 8px;background:#6b7280;">Edit</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8;">No pricing rules yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

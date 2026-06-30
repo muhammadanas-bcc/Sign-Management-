@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Job {{ job.job_number }}{% endblock %}
+{% block page_title %}Job Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="/jobs/" style="color:#64748b;text-decoration:none;font-size:0.84rem;"><i class="bi bi-arrow-left"></i> Jobs</a>
+    <h1 style="font-size:1.2rem;">JOB-{{ job.job_number }}</h1>
+    <span class="badge-status badge-{{ job.status|lower|cut:'_' }}">{{ job.get_status_display }}</span>
+    <span class="priority-{{ job.priority|lower }}">{{ job.get_priority_display }}</span>
+    {% if job.is_delayed %}<span style="color:#ef4444;font-size:0.8rem;font-weight:700;">⚠️ DELAYED</span>{% endif %}
+  </div>
+  <div style="display:flex;gap:8px;">
+    {% if user.role in 'BOSS,PROJECT_MANAGER,ADMIN' %}<a href="/jobs/{{ job.pk }}/edit/" class="btn-sc" style="background:#6b7280;">Edit</a>{% endif %}
+    {% if not job.production %}<a href="/production/create/{{ job.pk }}/" class="btn-sc"><i class="bi bi-tools"></i> Start Production</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc">Job Information</span></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Title</label><div style="font-size:1.05rem;font-weight:700;">{{ job.title }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Customer</label><div><a href="/customers/{{ job.customer.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ job.customer.company_name }}</a></div></div>
+          {% if job.estimate %}<div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Estimate</label><div><a href="/estimates/{{ job.estimate.pk }}/" style="color:#1e3a5f;text-decoration:none;">{{ job.estimate.estimate_number }} (${{ job.estimate.total_amount }})</a></div></div>{% endif %}
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Deadline</label><div style="color:{% if job.is_delayed %}#ef4444{% else %}#374151{% endif %};">{{ job.deadline|default:"Not set" }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Expected Completion</label><div>{{ job.expected_completion|default:"Not set" }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Permit Status</label><div>{{ job.get_permit_status_display }}</div></div>
+          <div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Progress</label>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+              <div class="progress-sc" style="flex:1;height:12px;"><div class="progress-fill" style="width:{{ job.progress_percentage }}%;"></div></div>
+              <span style="font-weight:700;color:#1e3a5f;">{{ job.progress_percentage }}%</span>
+            </div>
+          </div>
+          {% if job.assigned_to.all %}<div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Assigned Team</label><div>{% for u in job.assigned_to.all %}<span style="background:#f1f5f9;border-radius:20px;padding:2px 10px;font-size:0.78rem;margin-right:4px;">{{ u.get_full_name|default:u.username }}</span>{% endfor %}</div></div>{% endif %}
+          {% if job.notes %}<div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Notes</label><div style="font-size:0.84rem;">{{ job.notes }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Status Update -->
+    {% if user.role in 'BOSS,PROJECT_MANAGER,PRODUCTION,ADMIN' %}
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc">Update Status</span></div>
+      <div class="card-body-sc">
+        <form method="post" action="/jobs/{{ job.pk }}/status/" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+          {% csrf_token %}
+          <div>
+            <label class="form-label" style="font-size:0.78rem;">New Status</label>
+            <select name="status" class="form-select" style="font-size:0.84rem;">
+              {% for val, label in job.STATUS_CHOICES %}<option value="{{ val }}" {% if val == job.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn-sc btn-accent">Update Status</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Related sections -->
+    {% if job.production %}
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-tools me-2"></i>Production</span><a href="/production/{{ job.production.pk }}/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">View Details</a></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Stage</label><div>{{ job.production.get_current_stage_display }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Status</label><span class="badge-status badge-{{ job.production.status|lower|cut:'_' }}">{{ job.production.get_status_display }}</span></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Started</label><div>{{ job.production.time_started|date:"M d, Y"|default:"Not started" }}</div></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if job.installation %}
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-hammer me-2"></i>Installation</span><a href="/installation/{{ job.installation.pk }}/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">View Details</a></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Date</label><div>{{ job.installation.installation_date }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Status</label><span class="badge-status badge-{{ job.installation.status|lower }}">{{ job.installation.get_status_display }}</span></div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    {% if user.role in 'BOSS,PROJECT_MANAGER,ADMIN' %}
+    <div style="margin-top:12px;"><a href="/installation/create/" class="btn-sc"><i class="bi bi-hammer"></i> Schedule Installation</a></div>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-body-sc">
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Job Number</div><div style="font-size:1.1rem;font-weight:800;color:#1e3a5f;">{{ job.job_number }}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Days Running</div><div style="font-size:1.4rem;font-weight:800;">{{ job.total_days }}d</div></div>
+        {% if job.days_remaining is not None %}
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Days Remaining</div><div style="font-size:1.4rem;font-weight:800;color:{% if job.days_remaining < 0 %}#ef4444{% elif job.days_remaining < 7 %}#f59e0b{% else %}#10b981{% endif %};">{{ job.days_remaining }}d</div></div>
+        {% endif %}
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Created</div><div style="font-size:0.84rem;">{{ job.created_at|date:"M d, Y" }}</div></div>
+        <div><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Created By</div><div style="font-size:0.84rem;">{{ job.created_by.get_full_name|default:job.created_by.username }}</div></div>
+      </div>
+    </div>
+    {% if user.role in 'BOSS,PROJECT_MANAGER,ADMIN' %}
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <a href="/jobs/{{ job.pk }}/edit/" class="btn-sc" style="text-align:center;"><i class="bi bi-pencil"></i> Edit Job</a>
+      {% if not job.invoices.all %}
+      <a href="/finance/invoices/create/" class="btn-sc btn-accent" style="text-align:center;"><i class="bi bi-receipt"></i> Create Invoice</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Start Production{% endblock %}
+{% block page_title %}Start Production{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Start Production — {{ job.job_number }}</h1><a href="/jobs/{{ job.pk }}/" class="btn-sc" style="background:#6b7280;"><i class="bi bi-arrow-left"></i> Back to Job</a></div>
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:16px;padding:16px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;">
+      <div style="font-weight:700;color:#15803d;">{{ job.job_number }} — {{ job.title }}</div>
+      <div style="font-size:0.84rem;color:#166534;">Customer: {{ job.customer.company_name }}</div>
+    </div>
+    <div class="form-section-title">Assign Production Team</div>
+    <div>
+      {% for emp in employees %}
+      <label style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;margin-bottom:6px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <input type="checkbox" name="employees" value="{{ emp.pk }}" style="width:16px;height:16px;">
+        <div>
+          <div style="font-weight:600;font-size:0.84rem;">{{ emp.get_full_name|default:emp.username }}</div>
+          <div style="font-size:0.72rem;color:#64748b;">{{ emp.get_role_display }}</div>
+        </div>
+      </label>
+      {% empty %}<div style="color:#94a3b8;">No production staff available.</div>{% endfor %}
+    </div>
+    <div style="margin-top:24px;display:flex;gap:12px;">
+      <button type="submit" class="btn-sc btn-accent"><i class="bi bi-tools"></i> Start Production</button>
+      <a href="/jobs/{{ job.pk }}/" class="btn-sc" style="background:#6b7280;">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

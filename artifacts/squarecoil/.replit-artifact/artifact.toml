@@ -1,0 +1,13 @@
+kind = "web"
+previewPath = "/"
+title = "SquareCoil ERP"
+version = "1.0.0"
+id = "sc_squarecoil_erp_0001"
+
+[[services]]
+localPort = 8000
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "PORT=8000 bash /home/runner/workspace/artifacts/squarecoil/start.sh"

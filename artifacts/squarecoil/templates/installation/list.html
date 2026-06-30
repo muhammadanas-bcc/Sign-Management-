@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Installation{% endblock %}
+{% block page_title %}Installation Schedule{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-hammer me-2" style="color:#10b981;"></i>Installation</h1><a href="/installation/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Schedule</a></div>
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:10px;flex:1;">
+    <select name="status" class="form-select" style="width:auto;font-size:0.84rem;border-radius:8px;border:1px solid #e2e8f0;">
+      <option value="">All</option>
+      {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn-sc">Filter</button>
+  </form>
+</div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>Job</th><th>Customer</th><th>Date</th><th>Status</th><th>Team</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for inst in installations %}
+    <tr>
+      <td><a href="/installation/{{ inst.pk }}/" style="font-weight:700;color:#1e3a5f;text-decoration:none;">{{ inst.job.job_number }}</a></td>
+      <td>{{ inst.job.customer.company_name }}</td>
+      <td style="font-weight:600;">{{ inst.installation_date }}</td>
+      <td><span class="badge-status badge-{{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+      <td style="font-size:0.78rem;">{% for u in inst.installation_team.all %}{{ u.get_full_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+      <td>
+        <a href="/installation/{{ inst.pk }}/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#3b82f6;">View</a>
+        <a href="/installation/{{ inst.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="6" style="text-align:center;padding:40px;color:#94a3b8;"><i class="bi bi-hammer" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No installations scheduled.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

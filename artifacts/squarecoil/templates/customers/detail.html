@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.company_name }}{% endblock %}
+{% block page_title %}Customer Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="/customers/" style="color:#64748b;text-decoration:none;font-size:0.84rem;"><i class="bi bi-arrow-left"></i> Customers</a>
+    <h1 style="font-size:1.2rem;">{{ customer.company_name }}</h1>
+    <span class="badge-status badge-{{ customer.customer_type|lower }}">{{ customer.get_customer_type_display }}</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/customers/{{ customer.pk }}/edit/" class="btn-sc" style="background:#6b7280;">Edit</a>
+    <a href="/estimates/create/?customer={{ customer.pk }}" class="btn-sc btn-accent"><i class="bi bi-calculator"></i> New Estimate</a>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc">Customer Information</span></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Company</label><div style="font-weight:600;">{{ customer.company_name }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Contact Person</label><div>{{ customer.contact_person }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Phone</label><div>{{ customer.phone }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Email</label><div>{{ customer.email|default:"—" }}</div></div>
+          <div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Address</label><div>{{ customer.address }}</div></div>
+          {% if customer.billing_address %}<div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Billing Address</label><div>{{ customer.billing_address }}</div></div>{% endif %}
+          {% if customer.tax_id %}<div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Tax ID</label><div>{{ customer.tax_id }}</div></div>{% endif %}
+          {% if customer.notes %}<div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Notes</label><div style="font-size:0.84rem;">{{ customer.notes }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Permit Info -->
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-file-earmark-text me-2"></i>Permit Information</span></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Responsibility</label><div style="font-weight:600;color:{% if customer.permit_responsibility == 'COMPANY' %}#f59e0b{% else %}#374151{% endif %};">{{ customer.get_permit_responsibility_display }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Type</label><div>{{ customer.permit_type|default:"—" }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">State</label><div>{{ customer.permit_state|default:"—" }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Status</label><div>{{ customer.permit_status|default:"—" }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Cost</label><div style="font-weight:600;">${{ customer.permit_cost }}</div></div>
+          <div class="col-md-4"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Expiry</label><div>{{ customer.permit_expiry|default:"—" }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jobs -->
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-briefcase-fill me-2"></i>Jobs ({{ jobs|length }})</span><a href="/jobs/create/?customer={{ customer.pk }}" class="btn-sc btn-accent" style="font-size:0.75rem;padding:5px 12px;">New Job</a></div>
+      <table class="sc-table">
+        <thead><tr><th>Job #</th><th>Title</th><th>Status</th><th>Priority</th><th>Deadline</th></tr></thead>
+        <tbody>
+        {% for job in jobs %}<tr>
+          <td><a href="/jobs/{{ job.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ job.job_number }}</a></td>
+          <td>{{ job.title }}</td>
+          <td><span class="badge-status badge-{{ job.status|lower|cut:'_' }}">{{ job.get_status_display }}</span></td>
+          <td><span class="priority-{{ job.priority|lower }}">{{ job.get_priority_display }}</span></td>
+          <td style="font-size:0.82rem;">{{ job.deadline|default:"—" }}</td>
+        </tr>{% empty %}
+        <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:16px;">No jobs yet</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Site Inspections -->
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-search me-2"></i>Site Inspections</span><a href="/customers/{{ customer.pk }}/inspection/add/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">Add Inspection</a></div>
+      {% for insp in inspections %}
+      <div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="font-size:0.84rem;font-weight:600;">{{ insp.inspection_date }} — {{ insp.inspector.get_full_name|default:insp.inspector.username }}</div>
+            <div style="font-size:0.78rem;color:#64748b;">{{ insp.get_installation_difficulty_display }} · {{ insp.width|default:"?" }}×{{ insp.height|default:"?" }} ft{% if insp.electrical_required %} · Electrical Required{% endif %}</div>
+            {% if insp.notes %}<div style="font-size:0.78rem;color:#94a3b8;margin-top:4px;">{{ insp.notes }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">No inspections recorded.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-body-sc">
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Customer Since</div><div>{{ customer.created_at|date:"M d, Y" }}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Total Jobs</div><div style="font-size:1.4rem;font-weight:800;">{{ jobs|length }}</div></div>
+        {% if customer.lead %}<div><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Source Lead</div><a href="/leads/{{ customer.lead.pk }}/" style="font-size:0.84rem;color:#1e3a5f;">{{ customer.lead.get_source_display }}</a></div>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <a href="/customers/{{ customer.pk }}/edit/" class="btn-sc" style="text-align:center;"><i class="bi bi-pencil"></i> Edit Customer</a>
+      <a href="/estimates/create/" class="btn-sc btn-accent" style="text-align:center;"><i class="bi bi-calculator"></i> New Estimate</a>
+      <a href="/jobs/create/" class="btn-sc" style="text-align:center;"><i class="bi bi-briefcase"></i> Create Job</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

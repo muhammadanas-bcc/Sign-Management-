@@ -1,45 +1,49 @@
-# [Project name]
+# SquareCoil ERP
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A complete ERP system for sign manufacturing companies — manages leads, customers, estimates, jobs, production, inventory, installation, finance, and reporting.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Workflow: `artifacts/squarecoil: web` — starts the Django ERP on port 8000
+- Default login: `admin` / `admin123`
+- `bash artifacts/squarecoil/start.sh` — manual start (auto-runs migrations, collectstatic, creates admin)
+- Required env: `SESSION_SECRET` — Django secret key (falls back to dev default if unset)
+- Optional env: `DATABASE_URL` — PostgreSQL; SQLite used automatically when not set
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Django 6.0 + SQLite (dev) / PostgreSQL (prod)
+- Bootstrap 5 + custom CSS (dark navy `#0f172a`, amber `#f59e0b` accent)
+- WhiteNoise for static files
+- Custom User model with 7 roles: BOSS, PROJECT_MANAGER, SALES, PRODUCTION, INSTALLATION, FINANCE, ADMIN
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Django project: `artifacts/squarecoil/`
+- Apps: `artifacts/squarecoil/apps/` (accounts, leads, customers, estimates, pricing, jobs, production, inventory, installation, finance, reports, notifications, dashboard, core)
+- Templates: `artifacts/squarecoil/templates/`
+- Static: `artifacts/squarecoil/static/` → collected to `staticfiles/`
+- Settings: `artifacts/squarecoil/squarecoil/settings.py`
+- Start script: `artifacts/squarecoil/start.sh`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- `X_FRAME_OPTIONS = 'ALLOWALL'` — required for Replit preview pane (iframe) to load the app
+- `CSRF_TRUSTED_ORIGINS` includes `*.replit.dev` and `*.replit.app` for form submissions through proxy
+- `start.sh` always runs `makemigrations` + `migrate` on boot — zero-friction schema updates
+- `SESSION_SECRET` env var → Django `SECRET_KEY`
+- Migration files are committed, so `makemigrations` on boot is idempotent
 
-## Product
+## Gotchas
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- If port 8000 is busy after a crash: `fuser -k 8000/tcp` then restart the workflow
+- Artifact command uses absolute path: `PORT=8000 bash /home/runner/workspace/artifacts/squarecoil/start.sh`
+- Never remove `XFrameOptionsMiddleware` from MIDDLEWARE — instead keep `X_FRAME_OPTIONS = 'ALLOWALL'` in settings
 
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._
 
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
 ## Pointers
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See `.agents/memory/squarecoil-erp.md` for full app architecture and migration gotchas

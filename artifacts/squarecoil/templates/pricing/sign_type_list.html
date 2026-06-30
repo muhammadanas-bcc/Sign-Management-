@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Sign Types{% endblock %}
+{% block page_title %}Sign Types{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Sign Types</h1><div style="display:flex;gap:8px;"><a href="/pricing/" class="btn-sc" style="background:#6b7280;">Back</a><a href="/pricing/sign-types/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Add</a></div></div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>Name</th><th>Category</th><th>Material Cost</th><th>Labor Cost</th><th>Install Cost</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for st in sign_types %}
+    <tr>
+      <td style="font-weight:600;">{{ st.name }}</td>
+      <td>{{ st.category|default:"—" }}</td>
+      <td>${{ st.base_material_cost }}</td>
+      <td>${{ st.base_labor_cost }}</td>
+      <td>${{ st.base_installation_cost }}</td>
+      <td>{% if st.is_active %}<span style="color:#10b981;font-weight:700;">Yes</span>{% else %}<span style="color:#94a3b8;">No</span>{% endif %}</td>
+      <td><a href="/pricing/sign-types/{{ st.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">No sign types.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

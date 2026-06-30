@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payment History{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-cash-stack me-2" style="color:#10b981;"></i>Payments</h1></div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Recorded By</th></tr></thead>
+    <tbody>
+    {% for pay in payments %}
+    <tr>
+      <td><a href="/finance/invoices/{{ pay.invoice.pk }}/" style="font-weight:700;color:#1e3a5f;text-decoration:none;">{{ pay.invoice.invoice_number }}</a></td>
+      <td>{{ pay.invoice.job.customer.company_name }}</td>
+      <td>{{ pay.payment_date }}</td>
+      <td style="font-weight:700;color:#10b981;font-size:1rem;">${{ pay.amount }}</td>
+      <td>{{ pay.get_method_display }}</td>
+      <td style="font-size:0.82rem;color:#64748b;">{{ pay.reference_number|default:"—" }}</td>
+      <td style="font-size:0.78rem;">{{ pay.recorded_by.get_full_name|default:pay.recorded_by.username }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="7" style="text-align:center;padding:40px;color:#94a3b8;">No payments recorded.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Estimates{% endblock %}
+{% block page_title %}Estimate Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-calculator-fill me-2" style="color:#3b82f6;"></i>Estimates</h1>
+  <a href="/estimates/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Create Estimate</a>
+</div>
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:10px;flex:1;">
+    <select name="status" class="form-select" style="width:auto;font-size:0.84rem;border-radius:8px;border:1px solid #e2e8f0;">
+      <option value="">All Statuses</option>
+      {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn-sc">Filter</button>
+    {% if status_filter %}<a href="/estimates/" class="btn-sc" style="background:#64748b;">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="content-card">
+  <div style="overflow-x:auto;">
+    <table class="sc-table">
+      <thead><tr><th>Estimate #</th><th>Customer</th><th>Priority</th><th>Status</th><th>Total</th><th>Valid Until</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for est in estimates %}
+      <tr>
+        <td><a href="/estimates/{{ est.pk }}/" style="font-weight:700;color:#1e3a5f;text-decoration:none;">{{ est.estimate_number }}</a></td>
+        <td>{{ est.customer.company_name }}</td>
+        <td><span class="priority-{{ est.priority|lower }}">{{ est.get_priority_display }}</span></td>
+        <td><span class="badge-status badge-{{ est.status|lower }}">{{ est.get_status_display }}</span></td>
+        <td style="font-weight:700;">${{ est.total_amount }}</td>
+        <td style="font-size:0.82rem;">{{ est.valid_until|default:"—" }}</td>
+        <td style="font-size:0.78rem;color:#94a3b8;">{{ est.created_at|date:"M d, Y" }}</td>
+        <td>
+          <div style="display:flex;gap:4px;">
+            <a href="/estimates/{{ est.pk }}/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#3b82f6;">View</a>
+            <a href="/estimates/{{ est.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a>
+            {% if est.status == 'APPROVED' %}<a href="/estimates/{{ est.pk }}/to-job/" class="btn-sc btn-success" style="font-size:0.72rem;padding:4px 8px;">→ Job</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;"><i class="bi bi-calculator" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No estimates yet. <a href="/estimates/create/">Create one</a></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

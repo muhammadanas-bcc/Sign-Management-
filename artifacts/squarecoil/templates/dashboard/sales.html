@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Sales Dashboard{% endblock %}
+{% block page_title %}Sales Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6"><div class="stat-card info"><div class="stat-label">New Leads</div><div class="stat-value">{{ new_leads }}</div><div class="stat-sub">Need attention</div><i class="bi bi-funnel-fill stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card accent"><div class="stat-label">Qualified</div><div class="stat-value">{{ qualified_leads }}</div><div class="stat-sub">Ready to estimate</div><i class="bi bi-check-circle stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card success"><div class="stat-label">Won</div><div class="stat-value">{{ won_leads }}</div><div class="stat-sub">Converted</div><i class="bi bi-trophy-fill stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card danger"><div class="stat-label">Follow-ups Due</div><div class="stat-value">{{ follow_ups_due }}</div><div class="stat-sub">Overdue</div><i class="bi bi-clock-fill stat-icon"></i></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Contacted</div><div class="stat-value">{{ contacted_leads }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card accent"><div class="stat-label">Monthly Sales</div><div class="stat-value">${{ monthly_sales|floatformat:0 }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">My Leads Total</div><div class="stat-value">{{ my_leads|length }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-funnel-fill me-2" style="color:#f59e0b;"></i>My Leads</span><a href="/leads/create/" class="btn-sc btn-accent" style="font-size:0.75rem;padding:5px 12px;"><i class="bi bi-plus-lg"></i> Add Lead</a></div>
+      <div style="overflow-x:auto;">
+        <table class="sc-table">
+          <thead><tr><th>Company</th><th>Contact</th><th>Source</th><th>Status</th><th>Follow-up</th></tr></thead>
+          <tbody>
+          {% for lead in my_leads %}
+          <tr>
+            <td><a href="/leads/{{ lead.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ lead.company_name }}</a></td>
+            <td>{{ lead.contact_person }}</td>
+            <td style="font-size:0.78rem;color:#64748b;">{{ lead.get_source_display }}</td>
+            <td><span class="badge-status badge-{{ lead.status|lower|cut:'_' }}">{{ lead.get_status_display }}</span></td>
+            <td style="font-size:0.78rem;">{% if lead.next_follow_up %}<span style="color:{% if lead.next_follow_up < today %}#ef4444{% else %}#64748b{% endif %}">{{ lead.next_follow_up }}</span>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No leads assigned</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-calculator-fill me-2 text-primary"></i>Recent Estimates</span><a href="/estimates/create/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;"><i class="bi bi-plus-lg"></i> New</a></div>
+      {% for est in recent_estimates %}
+      <div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <a href="/estimates/{{ est.pk }}/" style="font-size:0.84rem;font-weight:600;color:#1e3a5f;text-decoration:none;">{{ est.estimate_number }}</a>
+          <span class="badge-status badge-{{ est.status|lower }}">{{ est.get_status_display }}</span>
+        </div>
+        <div style="font-size:0.75rem;color:#64748b;">{{ est.customer.company_name }} · ${{ est.total_amount }}</div>
+      </div>
+      {% empty %}<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">No estimates yet</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

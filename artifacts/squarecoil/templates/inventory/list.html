@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-boxes me-2" style="color:#10b981;"></i>Inventory</h1>
+  <div style="display:flex;gap:8px;">
+    <a href="/inventory/suppliers/" class="btn-sc" style="background:#6b7280;">Suppliers</a>
+    <a href="/inventory/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Add Item</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat-card success"><div class="stat-label">Total Items</div><div class="stat-value">{{ items|length }}</div><i class="bi bi-boxes stat-icon"></i></div></div>
+  <div class="col-md-4"><div class="stat-card danger"><div class="stat-label">Low Stock</div><div class="stat-value">{{ low_stock_count }}</div><i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+  <div class="col-md-4"><div class="stat-card accent"><div class="stat-label">Total Value</div><div class="stat-value">${{ total_value|floatformat:0 }}</div><i class="bi bi-cash-stack stat-icon"></i></div></div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:10px;flex:1;flex-wrap:wrap;">
+    <input type="text" name="q" class="search-input" placeholder="Search items..." value="{{ search }}">
+    <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;">
+      <input type="checkbox" name="low_stock" value="1" {% if low_stock %}checked{% endif %}> Low Stock Only
+    </label>
+    <button type="submit" class="btn-sc">Filter</button>
+    {% if search or low_stock %}<a href="/inventory/" class="btn-sc" style="background:#64748b;">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="content-card">
+  <div style="overflow-x:auto;">
+    <table class="sc-table">
+      <thead><tr><th>Item</th><th>Category</th><th>SKU</th><th>Stock</th><th>Min Stock</th><th>Unit</th><th>Cost/Unit</th><th>Total Value</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <div style="font-weight:600;">{{ item.name }}</div>
+          {% if item.is_low_stock %}<span style="font-size:0.68rem;background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:4px;font-weight:700;">LOW STOCK</span>{% endif %}
+        </td>
+        <td style="font-size:0.82rem;">{{ item.category|default:"—" }}</td>
+        <td style="font-size:0.78rem;color:#94a3b8;">{{ item.sku|default:"—" }}</td>
+        <td style="font-weight:700;color:{% if item.is_low_stock %}#ef4444{% else %}#374151{% endif %};">{{ item.current_stock }}</td>
+        <td style="font-size:0.82rem;color:#64748b;">{{ item.minimum_stock }}</td>
+        <td style="font-size:0.82rem;">{{ item.get_unit_display }}</td>
+        <td>${{ item.purchase_cost }}</td>
+        <td style="font-weight:600;">${{ item.total_value|floatformat:2 }}</td>
+        <td>
+          <div style="display:flex;gap:4px;">
+            <a href="/inventory/{{ item.pk }}/transaction/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#10b981;">Stock</a>
+            <a href="/inventory/{{ item.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;"><i class="bi bi-boxes" style="font-size:2rem;display:block;margin-bottom:8px;"></i>No inventory items. <a href="/inventory/create/">Add one</a></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

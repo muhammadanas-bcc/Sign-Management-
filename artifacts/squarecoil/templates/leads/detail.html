@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{{ lead.company_name }}{% endblock %}
+{% block page_title %}Lead Detail{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="/leads/" style="color:#64748b;text-decoration:none;font-size:0.84rem;"><i class="bi bi-arrow-left"></i> Leads</a>
+    <h1 style="font-size:1.2rem;">{{ lead.company_name }}</h1>
+    <span class="badge-status badge-{{ lead.status|lower|cut:'_' }}">{{ lead.get_status_display }}</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/leads/{{ lead.pk }}/edit/" class="btn-sc" style="background:#6b7280;">Edit</a>
+    {% if lead.status != 'WON' %}
+    <a href="/leads/{{ lead.pk }}/convert/" class="btn-sc btn-success"><i class="bi bi-arrow-right-circle"></i> Convert to Customer</a>
+    {% else %}
+    {% if lead.customer %}<a href="/customers/{{ lead.customer.pk }}/" class="btn-sc btn-success">View Customer</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-8">
+    <!-- Info Card -->
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc">Lead Information</span></div>
+      <div class="card-body-sc">
+        <div class="row g-3">
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Company</label><div style="font-weight:600;">{{ lead.company_name }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Contact Person</label><div>{{ lead.contact_person }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Phone</label><div>{{ lead.phone }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Email</label><div>{{ lead.email|default:"—" }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Source</label><div>{{ lead.get_source_display }}</div></div>
+          <div class="col-md-6"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Sign Type</label><div>{{ lead.sign_type|default:"—" }}</div></div>
+          <div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Address</label><div>{{ lead.address|default:"—" }}</div></div>
+          {% if lead.notes %}<div class="col-md-12"><label style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Notes</label><div style="font-size:0.84rem;color:#374151;">{{ lead.notes }}</div></div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Follow-up History -->
+    <div class="content-card mb-3">
+      <div class="card-header-sc">
+        <span class="card-title-sc">Follow-up History ({{ follow_ups|length }})</span>
+      </div>
+      <div class="card-body-sc">
+        {% for fu in follow_ups %}
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-time">{{ fu.created_at|date:"M d, Y" }} · {{ fu.contacted_by.get_full_name|default:fu.contacted_by.username }} · {{ fu.get_method_display }}</div>
+            <div style="font-size:0.84rem;margin-top:4px;">{{ fu.notes }}</div>
+            {% if fu.next_follow_up %}<div style="font-size:0.75rem;color:#f59e0b;margin-top:4px;"><i class="bi bi-calendar3"></i> Next: {{ fu.next_follow_up }}</div>{% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align:center;color:#94a3b8;padding:20px 0;font-size:0.84rem;">No follow-ups recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Add Follow-up -->
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-plus-circle me-2"></i>Add Follow-up</span></div>
+      <div class="card-body-sc">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="add_followup" value="1">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Method</label>
+              {{ follow_up_form.method }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Next Follow-up Date</label>
+              {{ follow_up_form.next_follow_up }}
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Notes</label>
+              {{ follow_up_form.notes }}
+            </div>
+          </div>
+          <button type="submit" class="btn-sc btn-accent mt-3">Add Follow-up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-body-sc">
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Status</div><span class="badge-status badge-{{ lead.status|lower|cut:'_' }}">{{ lead.get_status_display }}</span></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Assigned To</div><div style="font-size:0.84rem;">{{ lead.assigned_to|default:"Unassigned" }}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Next Follow-up</div><div style="font-size:0.84rem;">{{ lead.next_follow_up|default:"Not set" }}</div></div>
+        <div style="margin-bottom:12px;"><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Created</div><div style="font-size:0.84rem;">{{ lead.created_at|date:"M d, Y" }}</div></div>
+        <div><div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;font-weight:700;">Last Updated</div><div style="font-size:0.84rem;">{{ lead.updated_at|date:"M d, Y" }}</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <a href="/leads/{{ lead.pk }}/edit/" class="btn-sc" style="text-align:center;"><i class="bi bi-pencil"></i> Edit Lead</a>
+      <form method="post" action="/leads/{{ lead.pk }}/delete/">
+        {% csrf_token %}
+        <button type="submit" class="btn-sc btn-danger confirm-delete" style="width:100%;"><i class="bi bi-trash"></i> Delete Lead</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

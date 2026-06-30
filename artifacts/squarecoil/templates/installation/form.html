@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ title }}</h1><a href="/installation/" class="btn-sc" style="background:#6b7280;"><i class="bi bi-arrow-left"></i> Back</a></div>
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Job *</label>{{ form.job }}</div>
+      <div class="col-md-6"><label class="form-label">Installation Date *</label>{{ form.installation_date }}</div>
+      <div class="col-md-6"><label class="form-label">Status</label>{{ form.status }}</div>
+      <div class="col-md-6"><label class="form-label">Installation Team</label>{{ form.installation_team }}</div>
+      <div class="col-md-12"><label class="form-label">Address</label>{{ form.address }}</div>
+      <div class="col-md-12"><label class="form-label">Notes</label>{{ form.notes }}</div>
+      <div class="col-md-12"><label class="form-label">Issues</label>{{ form.issues }}</div>
+    </div>
+    <div style="margin-top:24px;display:flex;gap:12px;">
+      <button type="submit" class="btn-sc btn-accent">Save</button>
+      <a href="/installation/" class="btn-sc" style="background:#6b7280;">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-person-gear me-2"></i>Users</h1><a href="/accounts/users/create/" class="btn-sc btn-accent"><i class="bi bi-plus-lg"></i> Add User</a></div>
+<div class="content-card">
+  <table class="sc-table">
+    <thead><tr><th>User</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#3b82f6);display:flex;align-items:center;justify-content:center;color:white;font-size:0.72rem;font-weight:700;flex-shrink:0;">{{ u.first_name|first|upper }}{{ u.last_name|first|upper }}</div>
+          <div><div style="font-weight:600;font-size:0.86rem;">{{ u.get_full_name|default:u.username }}</div><div style="font-size:0.72rem;color:#94a3b8;">{{ u.email }}</div></div>
+        </div>
+      </td>
+      <td style="font-size:0.84rem;font-family:monospace;">{{ u.username }}</td>
+      <td><span style="background:#f1f5f9;border-radius:4px;padding:2px 8px;font-size:0.75rem;color:#1e3a5f;font-weight:700;">{{ u.get_role_display }}</span></td>
+      <td style="font-size:0.82rem;color:#64748b;">{{ u.department|default:"—" }}</td>
+      <td>
+        {% if u.is_active %}<span class="badge-status badge-won">Active</span>{% else %}<span class="badge-status badge-lost">Inactive</span>{% endif %}
+      </td>
+      <td style="font-size:0.78rem;color:#94a3b8;">{{ u.last_login|date:"M d, Y"|default:"Never" }}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <a href="/accounts/users/{{ u.pk }}/edit/" class="btn-sc" style="font-size:0.72rem;padding:4px 8px;background:#6b7280;">Edit</a>
+          {% if u.pk != user.pk %}
+          <form method="post" action="/accounts/users/{{ u.pk }}/toggle/">{% csrf_token %}<button type="submit" class="btn-sc {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}" style="font-size:0.72rem;padding:4px 8px;">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="7" style="text-align:center;padding:40px;color:#94a3b8;">No users found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

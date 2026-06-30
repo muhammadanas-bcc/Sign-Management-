@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Project Manager Dashboard{% endblock %}
+{% block page_title %}Project Manager Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6"><div class="stat-card info"><div class="stat-label">Total Jobs</div><div class="stat-value">{{ total_jobs }}</div><i class="bi bi-briefcase-fill stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card accent"><div class="stat-label">In Progress</div><div class="stat-value">{{ jobs_in_progress }}</div><i class="bi bi-tools stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card danger"><div class="stat-label">Delayed</div><div class="stat-value">{{ jobs_delayed|length }}</div><i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card purple"><div class="stat-label">Permits Pending</div><div class="stat-value">{{ permits_pending }}</div><i class="bi bi-file-earmark-text stat-icon"></i></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-briefcase-fill me-2 text-primary"></i>Active Jobs</span><a href="/jobs/" class="btn-sc" style="font-size:0.75rem;padding:5px 12px;">All Jobs</a></div>
+      <div style="overflow-x:auto;">
+        <table class="sc-table">
+          <thead><tr><th>Job #</th><th>Customer</th><th>Status</th><th>Progress</th><th>Deadline</th></tr></thead>
+          <tbody>
+          {% for job in recent_jobs %}
+          <tr>
+            <td><a href="/jobs/{{ job.pk }}/" style="color:#1e3a5f;font-weight:600;text-decoration:none;">{{ job.job_number }}</a></td>
+            <td>{{ job.customer.company_name }}</td>
+            <td><span class="badge-status badge-{{ job.status|lower|cut:'_' }}">{{ job.get_status_display }}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="progress-sc" style="width:80px;"><div class="progress-fill" data-width="{{ job.progress_percentage }}" style="width:{{ job.progress_percentage }}%;"></div></div>
+                <span style="font-size:0.75rem;color:#64748b;">{{ job.progress_percentage }}%</span>
+              </div>
+            </td>
+            <td>{% if job.deadline %}<span style="color:{% if job.is_delayed %}#ef4444{% else %}#374151{% endif %}">{{ job.deadline }}</span>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">No jobs yet</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="content-card mb-3">
+      <div class="card-header-sc"><span class="card-title-sc"><i class="bi bi-hammer me-2 text-success"></i>Upcoming Installs</span></div>
+      {% for inst in upcoming_installations %}
+      <div style="padding:10px 20px;border-bottom:1px solid #f1f5f9;">
+        <div style="font-size:0.84rem;font-weight:600;">{{ inst.job.customer.company_name }}</div>
+        <div style="font-size:0.75rem;color:#64748b;">{{ inst.installation_date }}</div>
+      </div>
+      {% empty %}<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">None scheduled</div>{% endfor %}
+    </div>
+    {% if low_inventory %}
+    <div class="content-card">
+      <div class="card-header-sc"><span class="card-title-sc" style="color:#ef4444;"><i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock</span></div>
+      {% for item in low_inventory %}<div style="padding:10px 20px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;"><span style="font-size:0.84rem;">{{ item.name }}</span><span style="color:#ef4444;font-size:0.8rem;font-weight:700;">{{ item.current_stock }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
